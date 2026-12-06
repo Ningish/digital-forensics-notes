@@ -30,3 +30,12 @@ Bash
 
 # Tentativi di accesso SSH falliti su sistemi con systemd
 journalctl -u sshd --no-pager | grep -iE "failed|invalid"
+
+### Controlli di integrità ricorsivi e verifica permessi
+
+```bash
+# Generazione impronte SHA-256 per tutti i file di una directory critica
+find /etc -type f -exec sha256sum {} + > etc_baseline.sha256
+
+# Confronto successivo con la baseline salvata
+sha256sum -c etc_baseline.sha256 --quiet
