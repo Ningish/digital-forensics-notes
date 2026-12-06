@@ -11,31 +11,42 @@ Appunti operativi e procedure standard da linea di comando per la preservazione 
 
 ## Riferimento rapido comandi
 
-### Verifica integrità file / immagini
+### Verifica integrità file e immagini
 ```bash
 sha256sum immagine_disco.dd > immagine_disco.dd.sha256
 sha256sum -c immagine_disco.dd.sha256
+```
 
-Analisi timeline e file anomali
-Bash
-
-# File modificati nelle ultime 24 ore
-find / -xdev -mtime -1 -ls 2>/dev/null
-
-# Ricerca binari con bit SUID attivo
-find / -xdev -perm -4000 -type f 2>/dev/null
-
-Triage log di autenticazione
-Bash
-
-# Tentativi di accesso SSH falliti su sistemi con systemd
-journalctl -u sshd --no-pager | grep -iE "failed|invalid"
-
-### Controlli di integrità ricorsivi e verifica permessi
-
+### Controlli di integrità ricorsivi (baseline)
 ```bash
 # Generazione impronte SHA-256 per tutti i file di una directory critica
 find /etc -type f -exec sha256sum {} + > etc_baseline.sha256
 
 # Confronto successivo con la baseline salvata
 sha256sum -c etc_baseline.sha256 --quiet
+```
+
+### Analisi timeline e permessi anomali
+```bash
+# File modificati nelle ultime 24 ore
+find / -xdev -mtime -1 -ls 2>/dev/null
+
+# Ricerca binari con bit SUID attivo
+find / -xdev -perm -4000 -type f 2>/dev/null
+```
+
+### Triage e analisi rapida dei log di sicurezza
+```bash
+# Tentativi di accesso SSH falliti su sistemi con systemd
+journalctl -u sshd --no-pager | grep -iE "failed|invalid"
+
+# Ultime sessioni di login riuscite e tentativi falliti
+last -n 15
+lastb -n 15 2>/dev/null
+
+# Eventi recenti legati all'uso di privilegi sudo (systemd)
+journalctl _COMM=sudo -n 20 --no-pager
+
+# Ricerca rapida di errori o accessi anomali nei log testuali (Debian/Red Hat)
+grep -iE "accepted|failed|invalid user|sudo" /var/log/auth.log /var/log/secure 2>/dev/null | tail -n 25
+```
